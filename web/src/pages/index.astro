@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import CTAButton from '../components/CTAButton.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import StepCard from '../components/StepCard.astro'
+import AreaCard from '../components/AreaCard.astro'
+import TestimonialCard from '../components/TestimonialCard.astro'
+import Photo from '../components/Photo.astro'
+import { fetchWithFallback } from '../lib/sanity'
+import {
+  homePageQuery,
+  areasOfPracticeQuery,
+  testimonialsQuery,
+  siteSettingsQuery,
+} from '../lib/queries'
+import {
+  homePageFallback,
+  areasOfPracticeFallback,
+  testimonialsFallback,
+  siteSettingsFallback,
+} from '../lib/fallbackContent'
+import { buildWhatsAppLink } from '../lib/whatsapp'
+
+const page = await fetchWithFallback(homePageQuery, homePageFallback)
+const settings = await fetchWithFallback(siteSettingsQuery, siteSettingsFallback)
+const areas = await fetchWithFallback(areasOfPracticeQuery, areasOfPracticeFallback)
+const depoimentos = await fetchWithFallback(testimonialsQuery, testimonialsFallback)
+
+const waLink = buildWhatsAppLink(settings.whatsappNumero, settings.whatsappMensagemPadrao)
+---
+
+<BaseLayout title="Home">
+  <section class="section pt-12 sm:pt-20">
+    <div class="container-page grid items-center gap-10 sm:grid-cols-2">
+      <div>
+        <p class="mb-4 inline-block rounded-full bg-sage-100 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-sage-700">
+          Atendimento 100% on-line
+        </p>
+        <h1 class="text-4xl leading-tight sm:text-5xl">{page.heroHeadline}</h1>
+        <p class="mt-5 max-w-md text-lg text-ink-light">{page.heroSubheadline}</p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <CTAButton href={waLink} external>{page.heroCtaTexto}</CTAButton>
+          <CTAButton href="/servicos" variant="secondary">Como funciona</CTAButton>
+        </div>
+      </div>
+      <Photo
+        image={page.heroImagem}
+        alt="Ambiente acolhedor para sessões de terapia on-line"
+        class="aspect-[4/5] w-full rounded-blob object-cover"
+      />
+    </div>
+  </section>
+
+  <section class="section bg-sand-50">
+    <div class="container-page">
+      <SectionHeading title={page.comoFuncionaTitulo} />
+      <div class="grid gap-6 sm:grid-cols-3">
+        {
+          page.comoFuncionaPassos.map((passo: { titulo: string; descricao: string }, i: number) => (
+            <StepCard numero={i + 1} titulo={passo.titulo} descricao={passo.descricao} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page grid items-center gap-10 sm:grid-cols-2">
+      <Photo
+        image={page.bioFoto}
+        alt="Foto da psicóloga"
+        class="aspect-square w-full max-w-sm rounded-blob object-cover sm:justify-self-start"
+      />
+      <div>
+        <h2 class="text-3xl sm:text-4xl">{page.bioTitulo}</h2>
+        <p class="mt-4 text-ink-light">{page.bioTexto}</p>
+        <a href="/sobre" class="mt-6 inline-block font-semibold text-terracotta-600 hover:underline">
+          {page.bioCtaTexto} →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-sand-50">
+    <div class="container-page">
+      <SectionHeading title={page.areasTitulo} subtitle={page.areasSubtitulo} />
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          areas.map((area: { _id: string; titulo: string; descricao: string; icone?: string }) => (
+            <AreaCard titulo={area.titulo} descricao={area.descricao} icone={area.icone} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    depoimentos.length > 0 && (
+      <section class="section">
+        <div class="container-page">
+          <SectionHeading title={page.depoimentosTitulo} />
+          <div class="grid gap-6 sm:grid-cols-3">
+            {depoimentos.map((d: { _id: string; texto: string; autor: string }) => (
+              <TestimonialCard texto={d.texto} autor={d.autor} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section bg-sage-600">
+    <div class="container-page text-center">
+      <h2 class="text-3xl text-bone sm:text-4xl">{page.ctaFinalTitulo}</h2>
+      <p class="mx-auto mt-4 max-w-lg text-sage-50">{page.ctaFinalTexto}</p>
+      <div class="mt-8">
+        <CTAButton href={waLink} external>{page.ctaFinalBotaoTexto}</CTAButton>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

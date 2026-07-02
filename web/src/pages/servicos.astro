@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import PortableText from '../components/PortableText.astro'
+import PricingCard from '../components/PricingCard.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import CTAButton from '../components/CTAButton.astro'
+import { fetchWithFallback } from '../lib/sanity'
+import { servicesPageQuery, pricingPlansQuery, siteSettingsQuery } from '../lib/queries'
+import { servicesPageFallback, pricingPlansFallback, siteSettingsFallback } from '../lib/fallbackContent'
+import { buildWhatsAppLink } from '../lib/whatsapp'
+
+const page = await fetchWithFallback(servicesPageQuery, servicesPageFallback)
+const planos = await fetchWithFallback(pricingPlansQuery, pricingPlansFallback)
+const settings = await fetchWithFallback(siteSettingsQuery, siteSettingsFallback)
+const waLink = buildWhatsAppLink(settings.whatsappNumero, settings.whatsappMensagemPadrao)
+---
+
+<BaseLayout title="Serviços e abordagem" description="Entenda o que é a telepsicologia e os formatos de atendimento.">
+  <section class="section">
+    <div class="container-page">
+      <h1 class="max-w-2xl text-4xl sm:text-5xl">{page.titulo}</h1>
+
+      <div class="mt-12 grid gap-10 sm:grid-cols-2">
+        <div>
+          <h2 class="text-2xl">{page.oQueETitulo}</h2>
+          <PortableText value={page.oQueETexto} class="mt-4" />
+        </div>
+        <div>
+          <h2 class="text-2xl">{page.paraQuemTitulo}</h2>
+          <PortableText value={page.paraQuemTexto} class="mt-4" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-sand-50">
+    <div class="container-page">
+      <SectionHeading title={page.formatosTitulo} subtitle={page.formatosNota} />
+      <div class="grid gap-6 sm:grid-cols-3">
+        {
+          planos.map(
+            (plano: {
+              _id: string
+              titulo: string
+              frequencia?: string
+              descricao?: string
+              precoLabel: string
+              destaque?: boolean
+            }) => (
+              <PricingCard
+                titulo={plano.titulo}
+                frequencia={plano.frequencia}
+                descricao={plano.descricao}
+                precoLabel={plano.precoLabel}
+                destaque={plano.destaque}
+              />
+            )
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page flex flex-col items-center gap-6 text-center">
+      <h2 class="text-3xl">Ainda tem dúvidas sobre valores ou horários?</h2>
+      <p class="max-w-md text-ink-light">Fale diretamente comigo pelo WhatsApp — respondo rapidinho.</p>
+      <CTAButton href={waLink} external>Falar no WhatsApp</CTAButton>
+    </div>
+  </section>
+</BaseLayout>

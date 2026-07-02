@@ -1,0 +1,24 @@
+---
+import { urlFor, type SanityImage } from '../lib/sanity'
+
+interface Props {
+  image?: SanityImage
+  alt: string
+  class?: string
+  width?: number
+}
+const { image, alt, class: className = '', width = 800 } = Astro.props
+const src = image ? urlFor(image)?.width(width).auto('format').url() : undefined
+---
+
+{
+  src ? (
+    <img src={src} alt={alt} loading="lazy" decoding="async" class={className} />
+  ) : (
+    <div class={`flex items-center justify-center bg-gradient-to-br from-sage-200 via-sand-200 to-terracotta-400/30 ${className}`}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" class="h-1/4 w-1/4 text-sage-700/60" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c1-3.5 4-6 7-6s6 2.5 7 6" />
+      </svg>
+    </div>
+  )
+}

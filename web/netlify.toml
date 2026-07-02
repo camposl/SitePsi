@@ -1,0 +1,11 @@
+[build]
+  base = "site-telepsicologia/web"
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Permite acionar um rebuild via POST (configurado em Site settings > Build & deploy > Build hooks)
+# e usado como "webhook" disparado pelo Sanity quando o conteúdo é publicado (ver GROQ-powered webhooks
+# em https://www.sanity.io/docs/webhooks).

@@ -1,0 +1,18 @@
+---
+interface Props {
+  href: string
+  variant?: 'primary' | 'secondary'
+  external?: boolean
+  class?: string
+}
+const { href, variant = 'primary', external = false, class: className = '' } = Astro.props
+const variantClass = variant === 'primary' ? 'btn-primary' : 'btn-secondary'
+---
+
+<a
+  href={href}
+  class={`${variantClass} ${className}`}
+  {...external ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
+>
+  <slot />
+</a>

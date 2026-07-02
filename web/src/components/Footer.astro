@@ -1,0 +1,81 @@
+---
+import { buildWhatsAppLink } from '../lib/whatsapp'
+
+interface Props {
+  nomePsicologa: string
+  crp?: string
+  tagline?: string
+  textoRodape?: string
+  email?: string
+  instagram?: string
+  horarios?: string[]
+  whatsappNumero: string
+  whatsappMensagem: string
+}
+const {
+  nomePsicologa,
+  crp,
+  tagline,
+  textoRodape,
+  email,
+  instagram,
+  horarios = [],
+  whatsappNumero,
+  whatsappMensagem,
+} = Astro.props
+const waLink = buildWhatsAppLink(whatsappNumero, whatsappMensagem)
+const ano = new Date().getFullYear()
+---
+
+<footer class="border-t border-sand-200 bg-sand-100">
+  <div class="container-page grid gap-10 py-14 sm:grid-cols-3">
+    <div>
+      <p class="font-serif text-xl text-sage-700">{nomePsicologa}</p>
+      {tagline && <p class="mt-1 text-sm text-ink-light">{tagline}</p>}
+      {textoRodape && <p class="mt-4 max-w-xs text-sm text-ink-light">{textoRodape}</p>}
+      {crp && <p class="mt-4 text-xs text-ink-light">{crp}</p>}
+    </div>
+
+    <div>
+      <p class="text-sm font-semibold text-ink">Horários de atendimento</p>
+      <ul class="mt-3 space-y-1 text-sm text-ink-light">
+        {horarios.map((linha) => <li>{linha}</li>)}
+      </ul>
+    </div>
+
+    <div>
+      <p class="text-sm font-semibold text-ink">Contato</p>
+      <ul class="mt-3 space-y-2 text-sm text-ink-light">
+        <li>
+          <a href={waLink} target="_blank" rel="noopener noreferrer" class="hover:text-terracotta-600">
+            WhatsApp
+          </a>
+        </li>
+        {
+          email && (
+            <li>
+              <a href={`mailto:${email}`} class="hover:text-terracotta-600">
+                {email}
+              </a>
+            </li>
+          )
+        }
+        {
+          instagram && (
+            <li>
+              <a href={instagram} target="_blank" rel="noopener noreferrer" class="hover:text-terracotta-600">
+                Instagram
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-sand-200 py-5">
+    <p class="container-page text-center text-xs text-ink-light">
+      © {ano} {nomePsicologa}. Todos os direitos reservados.
+    </p>
+  </div>
+</footer>

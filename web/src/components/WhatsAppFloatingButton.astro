@@ -1,0 +1,21 @@
+---
+import WhatsAppIcon from './WhatsAppIcon.astro'
+import { buildWhatsAppLink } from '../lib/whatsapp'
+
+interface Props {
+  numero: string
+  mensagem: string
+}
+const { numero, mensagem } = Astro.props
+const link = buildWhatsAppLink(numero, mensagem)
+---
+
+<a
+  href={link}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Agendar consulta pelo WhatsApp"
+  class="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-sage-600 text-bone shadow-lg shadow-sage-700/30 transition-transform duration-200 hover:scale-105 sm:bottom-8 sm:right-8"
+>
+  <WhatsAppIcon class="h-7 w-7" />
+</a>

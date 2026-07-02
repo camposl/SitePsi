@@ -1,0 +1,38 @@
+---
+// Renderizador simples de Portable Text (blocos de texto rico do Sanity).
+// Cobre parágrafos, títulos e marcas básicas (negrito/itálico), suficiente
+// para os textos institucionais deste site.
+interface Span {
+  text: string
+  marks?: string[]
+}
+interface Block {
+  _type: string
+  style?: string
+  children?: Span[]
+}
+interface Props {
+  value: Block[]
+  class?: string
+}
+const { value = [], class: className = '' } = Astro.props
+
+function renderSpan(span: Span) {
+  let html = span.text
+  if (span.marks?.includes('strong')) html = `<strong>${html}</strong>`
+  if (span.marks?.includes('em')) html = `<em>${html}</em>`
+  return html
+}
+---
+
+<div class={`prose-content space-y-4 ${className}`}>
+  {
+    value
+      .filter((block) => block._type === 'block')
+      .map((block) => {
+        const html = (block.children || []).map(renderSpan).join('')
+        const Tag = block.style === 'h2' ? 'h2' : block.style === 'h3' ? 'h3' : 'p'
+        return <Tag class={Tag === 'p' ? 'text-ink-light leading-relaxed' : 'text-2xl'} set:html={html} />
+      })
+  }
+</div>

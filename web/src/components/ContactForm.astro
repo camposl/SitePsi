@@ -1,0 +1,63 @@
+---
+// Formulário simples, sem backend próprio:
+// - Se `PUBLIC_FORM_ENDPOINT` estiver definida, envia via POST para esse endpoint
+//   (ex: um formulário do Formspree — útil ao hospedar fora do Netlify).
+// - Caso contrário, assume hospedagem no Netlify e usa Netlify Forms
+//   (detecção automática do HTML no build, sem necessidade de configuração extra).
+const formEndpoint = import.meta.env.PUBLIC_FORM_ENDPOINT
+const success = Astro.url.searchParams.get('sucesso') === '1'
+---
+
+{
+  success ? (
+    <div class="card bg-sage-50 text-center">
+      <p class="text-lg font-semibold text-sage-700">Mensagem enviada com sucesso!</p>
+      <p class="mt-1 text-sm text-ink-light">Retorno o contato em breve. Obrigada por escrever.</p>
+    </div>
+  ) : formEndpoint ? (
+    <form action={formEndpoint} method="POST" class="grid gap-4">
+      <div>
+        <label for="nome" class="mb-1 block text-sm font-semibold">Nome</label>
+        <input id="nome" name="nome" type="text" required class="w-full rounded-xl2 border border-sand-200 bg-white px-4 py-3 text-sm" />
+      </div>
+      <div>
+        <label for="email" class="mb-1 block text-sm font-semibold">E-mail</label>
+        <input id="email" name="email" type="email" required class="w-full rounded-xl2 border border-sand-200 bg-white px-4 py-3 text-sm" />
+      </div>
+      <div>
+        <label for="mensagem" class="mb-1 block text-sm font-semibold">Mensagem</label>
+        <textarea id="mensagem" name="mensagem" rows="4" required class="w-full rounded-xl2 border border-sand-200 bg-white px-4 py-3 text-sm"></textarea>
+      </div>
+      <button type="submit" class="btn-primary w-fit">Enviar mensagem</button>
+    </form>
+  ) : (
+    <form
+      name="contato"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="empresa"
+      action="/contato?sucesso=1"
+      class="grid gap-4"
+    >
+      <input type="hidden" name="form-name" value="contato" />
+      <p class="hidden">
+        <label>
+          Não preencha este campo: <input name="empresa" />
+        </label>
+      </p>
+      <div>
+        <label for="nome" class="mb-1 block text-sm font-semibold">Nome</label>
+        <input id="nome" name="nome" type="text" required class="w-full rounded-xl2 border border-sand-200 bg-white px-4 py-3 text-sm" />
+      </div>
+      <div>
+        <label for="email" class="mb-1 block text-sm font-semibold">E-mail</label>
+        <input id="email" name="email" type="email" required class="w-full rounded-xl2 border border-sand-200 bg-white px-4 py-3 text-sm" />
+      </div>
+      <div>
+        <label for="mensagem" class="mb-1 block text-sm font-semibold">Mensagem</label>
+        <textarea id="mensagem" name="mensagem" rows="4" required class="w-full rounded-xl2 border border-sand-200 bg-white px-4 py-3 text-sm"></textarea>
+      </div>
+      <button type="submit" class="btn-primary w-fit">Enviar mensagem</button>
+    </form>
+  )
+}
